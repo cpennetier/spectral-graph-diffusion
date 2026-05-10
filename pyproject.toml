@@ -1,0 +1,151 @@
+[project]
+name = "spectral-graph-diffusion"
+version = "0.1.0"
+description = "Discrete diffusion for graphs with prescribed algebraic connectivity."
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+license = { file = "LICENSE" }
+authors = [
+    { name = "Christophe Pennetier" },
+]
+
+# The native verifier crate lives under verifier/ and is built separately
+# via maturin (see Makefile target `make build`). JAX deps are optional and
+# arrive in Phase 2.
+dependencies = [
+    "numpy>=2.0,<3",
+    "pyarrow>=17,<22",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8,<10",
+    "pytest-cov>=5,<8",
+    "pytest-benchmark>=4,<6",
+    "hypothesis>=6,<7",
+    "ruff>=0.6,<0.13",
+    "maturin>=1.7,<2",
+]
+model = [
+    "jax[cpu]>=0.4.30,<0.5",
+    "flax>=0.10,<0.11",
+    "optax>=0.2,<0.3",
+    # Phase 2b: checkpointing + logging + profiling.
+    "orbax-checkpoint>=0.6,<1",
+    "tensorboard>=2.18,<3",
+    "psutil>=6,<8",
+]
+# Phase 2c: GCP T4 production training. Installed on top of the
+# `model` extra on the VM via:
+#   uv sync --extra dev --extra model --extra gpu
+# The CPU `jax[cpu]` install in `model` is replaced by `jax[cuda12]`
+# at sync time. `docs/DESIGN.md` §Training protocol pins the rationale.
+gpu = [
+    "jax[cuda12]>=0.4.30,<0.5",
+    "nvidia-ml-py>=12,<13",
+]
+
+# ----------------------------------------------------------------------------
+# pytest
+# ----------------------------------------------------------------------------
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+# Stage 3: add repo root to sys.path so `data` (pure-Python package
+# at the repo root, not a wheel-installed dist) is importable from
+# tests. graph_verifier remains importable via maturin's site-packages
+# install; this only adds the in-tree pure-Python siblings.
+pythonpath = ["."]
+addopts = [
+    "-ra",
+    "--strict-markers",
+    "--strict-config",
+    "--showlocals",
+]
+markers = [
+    "slow: marks tests that take longer than 1s (deselect with '-m \"not slow\"')",
+    "bench: marks performance benchmarks (deselect with '-m \"not bench\"')",
+]
+
+# ----------------------------------------------------------------------------
+# ruff
+# ----------------------------------------------------------------------------
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+extend-exclude = [
+    "reference",
+    ".venv",
+    "verifier/target",
+    "docs/_inbox",
+]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "F",    # pyflakes
+    "I",    # isort
+    "N",    # pep8-naming
+    "UP",   # pyupgrade
+    "B",    # bugbear
+    "SIM",  # simplify
+    "RUF",  # ruff-specific
+    "PL",   # pylint
+    "NPY",  # numpy-specific
+    "PT",   # pytest-style
+]
+ignore = [
+    "E501",    # line length (handled by formatter)
+    "PLR0913", # too many arguments — common in numeric code
+    "PLR2004", # magic numbers — pervasive in math code
+    # Stage 3: math-style and academic-citation Unicode is intentional
+    # ("Erdős–Rényi", λ₂, ×, ≤, etc. — same conventions used in
+    # verifier/src/*.rs docs and in the retrospective).
+    "RUF001",  # ambiguous unicode in identifiers (none, but pre-emptive)
+    "RUF002",  # ambiguous unicode in docstrings
+    "RUF003",  # ambiguous unicode in comments
+    # Stage 3: RetryExhausted is a stable public symbol; renaming to
+    # ...Error would break the import surface for downstream code that
+    # already exists.
+    "N818",    # exception name should end with "Error"
+    # Stage 3: data/generate.generate_corpus is intentionally a single
+    # serial pipeline (allocate → seed → generate → validate → write).
+    # Splitting it adds parameter plumbing without improving testability.
+    "PLR0912", # too many branches
+    "PLR0915", # too many statements
+    # Stage 3: graph_verifier is lazy-imported in _validate_in_chunks
+    # so unit tests that mock the generator pipeline can run on hosts
+    # without the maturin build.
+    "PLC0415", # import not at top of file
+    # Phase 2a: math-style upper-case identifiers (C, T) and short JAX
+    # variable names (q, k, v) are conventional in numerical code.
+    "N806",    # variable in function should be lowercase
+    "N803",    # argument name should be lowercase
+]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+# ----------------------------------------------------------------------------
+# coverage
+# ----------------------------------------------------------------------------
+[tool.coverage.run]
+branch = true
+source = ["graph_verifier", "tests"]
+omit = [
+    "*/reference/*",
+    "*/.venv/*",
+    "*/target/*",
+]
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+skip_covered = false
+exclude_lines = [
+    "pragma: no cover",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+    "if TYPE_CHECKING:",
+]

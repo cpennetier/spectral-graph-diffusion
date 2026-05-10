@@ -1,0 +1,28 @@
+[build-system]
+requires = ["maturin>=1.7,<2"]
+build-backend = "maturin"
+
+[project]
+name = "graph-verifier"
+description = "Native Rust verifier for spectral graph properties."
+version = "0.1.0"
+requires-python = ">=3.11,<3.13"
+license = "MIT"
+authors = [
+    { name = "Christophe Pennetier" },
+]
+classifiers = [
+    "Programming Language :: Rust",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+dependencies = [
+    "numpy>=2.0,<3",
+]
+
+[tool.maturin]
+# The Rust crate is named graph_verifier (matching [lib].name in Cargo.toml).
+# `pyo3/extension-module` is already enabled via the dependency declaration in
+# Cargo.toml; no [tool.maturin].features override is needed.
+strip = true

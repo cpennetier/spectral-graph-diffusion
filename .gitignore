@@ -1,0 +1,89 @@
+# --- editor / OS noise ---
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# --- Python ---
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+.coverage.*
+htmlcov/
+.venv/
+.env
+.ipynb_checkpoints/
+
+# --- Rust ---
+target/
+Cargo.lock.bak
+*.profraw
+
+# --- Native artifacts ---
+*.so
+*.dylib
+*.dll
+
+# --- Reference clones (DiGress, etc.) — entire dir, not just one repo ---
+reference/
+
+# --- Training data (large; regenerated via the data generator) ---
+data/*.npz
+data/*.parquet
+data/*.arrow
+data/*.feather
+data/*.h5
+# Retry-exhaustion sidecar JSON written next to each archive (see
+# data/generate.py); per-run diagnostic, not part of the corpus
+# contract.
+data/*.retries.json
+
+# --- Experiment trackers / logs ---
+wandb/
+mlruns/
+.mlflow/
+*.log
+
+# --- Phase 2b training artifacts (large; never committed) ---
+runs/
+checkpoints/
+profiling/
+
+# --- Phase 2c GCP-downloaded artifacts (laptop-side staging) ---
+artifacts/
+
+# --- Training-run outputs (large; regenerable from any training run).
+training-results/
+
+# --- Generated figures: by default ignore raster + vector exports.
+# Phase 4 commits a small set of curated PDFs explicitly via the
+# negative pattern below.
+figures/*.svg
+figures/*.pdf
+figures/*.png
+!figures/phase4_*.pdf
+
+# --- Phase 4 experiment artifacts: large, regenerable from the run.
+# The aggregated results.json files ARE committed; per-cell sample
+# npz files and the corpus feature dumps are not.
+experiments/*/samples/
+experiments/*/corpus_features.parquet
+experiments/*/corpus_features.arrow
+
+# --- Audit / planning scratch ---
+audit/
+scratch/
+
+# --- Inbox extracted artifacts (tarballs only are tracked) ---
+docs/_inbox/**/_extracted/
+
+# --- Private learning docs (author's local artifacts, never shipped) ---
+docs/private/

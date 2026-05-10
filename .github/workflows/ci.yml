@@ -1,0 +1,119 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: make verify (ubuntu, py3.11)
+    runs-on: ubuntu-latest
+    # Bumped 20 -> 30 in Phase 3 (PR #10): new sample/evaluate tests added
+    # ~90s of JAX wall on M2; ubuntu-latest is 3-4x slower, and the cov
+    # path re-runs the full pytest suite with instrumentation.
+    # Bumped 30 -> 45 in Phase 4 (PR #11) after a budget-cancel during
+    # test_denoiser_permutation_equivariance[3]: the cumulative CI test
+    # time is approaching the wall as Phase 1-4 tests stack. The 45-min
+    # budget gives Phase 5 / Tier 2 room. The right long-term fix is to
+    # split CI into parallel jobs (fast unit tests / integration tests /
+    # Rust / proptest), not to bump the timeout indefinitely; tracked in
+    # the project release notes's "CI test budget" note.
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy, llvm-tools-preview
+
+      - name: Install cargo-llvm-cov
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-llvm-cov
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: verifier
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v3
+        with:
+          version: "latest"
+          enable-cache: true
+
+      - name: Set up Python 3.11
+        run: uv python install 3.11
+
+      # Generate a 1K-row corpus so corpus-dependent tests
+      # (test_model_checkpoint::test_resume_matches_*,
+      # test_marginal_baseline, test_model_smoke::*) can run without
+      # being skipped in CI. The 100K full corpus is too slow for CI
+      # (~2 min) but 1K runs in seconds and is structurally
+      # identical (same six-family stratification, same schema).
+      # `test_marginal_baseline_is_phase_1_value` skips at < 50K rows
+      # because the pinned 0.5669 figure is documented only for the
+      # full corpus.
+      - name: make data SIZE=1000 (CI corpus for tests)
+        run: make data SIZE=1000
+
+      # `make verify` includes the Stage 3 `data-smoke` target between
+      # lint and test (1000-graph ER end-to-end, ~10s). The full 100K
+      # `make data` run is NOT in CI by design (~2 min on the dev
+      # host; archive is regenerated locally + uploaded to release
+      # artefacts when needed). The @slow byte-for-byte determinism
+      # test runs only via `make data-determinism` (excluded from
+      # verify; see Makefile).
+      - name: make verify
+        run: make verify
+
+      # Phase 2a: model unit tests (noise / GNN / equivariance / diffusion /
+      # smoke pytests). NOT the full ~5-min `make model-smoke` training,
+      # which is developer-driven (Phase 2a §3 out-of-scope-for-CI list).
+      - name: make model-test
+        run: make model-test
+
+      - name: Upload coverage artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: |
+            htmlcov/
+            verifier/target/llvm-cov/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      # Criterion smoke bench: short measurement window so CI stays fast
+      # (~2-3 min). Full headline numbers come from local `make bench`
+      # on a known host; this CI step only confirms the bench harness
+      # compiles and runs end-to-end and uploads the HTML for inspection.
+      #
+      # `--bench throughput` is essential: without it, `cargo bench`
+      # also runs the lib unit-test binary, which doesn't accept
+      # criterion's `--warm-up-time` / `--measurement-time` flags.
+      - name: criterion smoke bench
+        if: success()
+        run: |
+          cd verifier
+          cargo bench --no-default-features --bench throughput -- \
+            --warm-up-time 1 --measurement-time 3 --sample-size 10
+
+      - name: Upload criterion HTML
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: criterion-html
+          path: verifier/target/criterion/
+          if-no-files-found: ignore
+          retention-days: 7

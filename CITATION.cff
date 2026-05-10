@@ -1,0 +1,44 @@
+cff-version: 1.2.0
+message: >-
+  If you use this software or its accompanying paper in your research,
+  please cite both the software (this file) and the paper (preferred-
+  citation block below).
+title: "spectral-graph-diffusion"
+abstract: >-
+  Discrete denoising diffusion for graphs with prescribed algebraic
+  connectivity (Fiedler value), conditioned via classifier-free guidance
+  on a clean-graph spectral target. Includes a Rust + PyO3 verifier
+  oracle, a stratified 100K-graph training corpus at n=30, a JAX/Flax
+  graph-transformer denoiser, and the Phase 4 empirical sweeps that
+  identify a regime-flip critical value and a bidirectional Pareto
+  frontier between target adherence and sample diversity.
+authors:
+  - family-names: Pennetier
+    given-names: Christophe
+    email: cpennetier@gmail.com
+version: 1.0.0
+date-released: "2026-05-09"
+license: MIT
+url: "https://github.com/cpennetier/spectral-graph-diffusion"
+repository-code: "https://github.com/cpennetier/spectral-graph-diffusion"
+keywords:
+  - discrete diffusion
+  - graph generation
+  - classifier-free guidance
+  - algebraic connectivity
+  - Fiedler value
+  - spectral graph theory
+preferred-citation:
+  type: article
+  title: >-
+    Search and generation as duals: spectral-graph-patternboost and
+    spectral-graph-diffusion
+  authors:
+    - family-names: Pennetier
+      given-names: Christophe
+  year: 2026
+  journal: "arXiv preprint"
+  identifiers:
+    - type: other
+      value: "arXiv:XXXX.XXXXX"
+      description: "arXiv identifier (placeholder pending submission)"

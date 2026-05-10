@@ -1,0 +1,94 @@
+[package]
+name = "graph-spectral-verifier"
+version = "0.2.0"
+edition = "2021"
+rust-version = "1.78"
+license = "MIT"
+description = "Native Rust verifier for spectral graph properties (λ₂, connectivity, degree)."
+
+[lib]
+name = "graph_verifier"
+crate-type = ["cdylib", "rlib"]
+
+# ---------------------------------------------------------------------------
+# Features
+# ---------------------------------------------------------------------------
+# `extension-module` is enabled by default for `maturin develop`. For
+# `cargo test` and `cargo bench` we use `--no-default-features` so the rlib
+# does not try to link against libpython, and `numpy` is not pulled in.
+[features]
+default = ["extension-module"]
+extension-module = ["pyo3/extension-module", "dep:numpy"]
+
+# `bench-alternatives` pulls in `faer` and (on macOS) `ndarray` +
+# `ndarray-linalg` with the Accelerate backend, used solely by the
+# `verifier/benches/alternatives.rs` head-to-head bench. Disabled by
+# default; cargo bench / cargo test / cargo build never see these
+# crates unless the feature is explicitly enabled. See `docs/DESIGN.md` §Verifier design.
+bench-alternatives = ["dep:faer", "dep:ndarray", "dep:ndarray-linalg"]
+
+# ---------------------------------------------------------------------------
+# Dependencies
+# ---------------------------------------------------------------------------
+[dependencies]
+# Pure-Rust dependencies — always compiled, used by lib + tests + benches.
+nalgebra = "0.33"
+rayon = "1.10"
+thiserror = "1.0"
+
+# PyO3 surface — only when extension-module is enabled.
+# pyo3 is a hard dep so the `#[cfg(feature = "extension-module")] mod python`
+# can name pyo3 types in its imports without a feature-gate on every line;
+# the `extension-module` feature flips on `pyo3/extension-module` (libpython
+# linkage) plus the `numpy` crate. `docs/DESIGN.md` §Verifier design documents this choice.
+pyo3 = { version = "0.23", default-features = false, features = ["macros"] }
+numpy = { version = "0.23", optional = true }
+
+# Head-to-head bench candidates (`docs/DESIGN.md` §Verifier design). Optional; only pulled when
+# the `bench-alternatives` feature is enabled.
+#
+# `ndarray-linalg` is pinned to 0.16 because 0.17 / 0.18 dropped Apple
+# Accelerate support (`accelerate-src`) and the `openblas-static`
+# fallback requires a working gfortran toolchain that is not present
+# on default macOS. We use `openblas-system` instead — it links
+# against a system OpenBLAS (homebrew on macOS, apt on Linux), which
+# IS a new system dep relative to the production verifier and is a
+# decisive factor in `docs/DESIGN.md` §Verifier design's "≥ 2× AND zero new system deps" rule.
+# Required setup on macOS:
+#     brew install openblas
+#     PKG_CONFIG_PATH=/opt/homebrew/opt/openblas/lib/pkgconfig
+faer = { version = "0.24", optional = true }
+ndarray = { version = "0.15", optional = true }
+ndarray-linalg = { version = "0.16", optional = true, features = ["openblas-system"] }
+
+[dev-dependencies]
+proptest = "1.5"
+approx = "0.5"
+criterion = { version = "0.5", features = ["html_reports"] }
+rand = "0.8"
+rand_chacha = "0.3"
+
+# ---------------------------------------------------------------------------
+# Benchmarks
+# ---------------------------------------------------------------------------
+[[bench]]
+name = "throughput"
+harness = false
+
+[[bench]]
+name = "alternatives"
+harness = false
+required-features = ["bench-alternatives"]
+
+# ---------------------------------------------------------------------------
+# Profile tuning
+# ---------------------------------------------------------------------------
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+debug = false
+
+[profile.bench]
+inherits = "release"
+debug = true
