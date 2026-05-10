@@ -45,8 +45,8 @@ Model Reporting* (FAT* 2019, [arXiv:1810.03993](https://arxiv.org/abs/1810.03993
 - **Primary use.** Research and educational use: studying the
   generative behaviour of discrete diffusion models conditioned on a
   spectral graph property, and reproducing the empirical results
-  reported in the paper (regime flip, family attribution,
-  diversity–fidelity Pareto).
+  reported in the paper (regime flip, mechanism diagnostic,
+  population-level structural response, family attribution).
 - **Primary users.** Researchers in graph machine learning, discrete
   diffusion, spectral graph theory, and combinatorial structure
   generation.
@@ -79,17 +79,26 @@ the trained checkpoint.
 | Regime-flip critical value λ\*_c | **≈ 9.5** |
 | Family-classifier CV accuracy (10-fold, six features) | 0.8517 ± 0.0020 |
 | Family attribution at λ\* ≥ 10, all w | 32 / 32 ER (mean top-class prob 0.93–0.99) |
-| Sweet-spot guidance weight at λ\* = 10 | **w = 2** (gap 0.83, pairwise Hamming 0.49) |
+| Sweet-spot guidance weight at λ\* = 10 | **w = 2** (gap 0.83, edge density ≈ 0.58) |
+| Pair-level Hamming `H / 2p(1−p)` across all 15 Pareto-sweep cells | 1.000 ± 0.003 (Hamming is a density proxy, not a structural-diversity metric) |
+| Cross-w cell-separation vs intra-cell spread (higher-order metrics) | 1.3–2.5× at λ\* = 10 and λ\* = 16; ≈ 1× at λ\* = 12 |
 
 The headline qualitative finding is that classifier-free guidance has
-**three** regimes — guided collapse below λ\*_c, guided tracking on
+**three regimes** — guided collapse below λ\*_c, guided tracking on
 [10, 14], and guidance-driven over-amplification toward `K_30` for
-λ\* ≥ 16. The Pareto frontier between target gap and pairwise Hamming
-diversity is **bidirectional**: at the regime boundary λ\* = 10 the
-classical fidelity-diversity trade-off holds; at λ\* = 12 (well inside
-support) higher `w` improves both axes; at λ\* = 16 (extrapolation)
-higher `w` worsens both. See the paper §6 for the full panels and the
-per-cell tables.
+λ\* ≥ 16. A per-step diagnostic of the conditional-vs-unconditional
+edge-present log-probability gap (paper §6.2) explains the split:
+guidance amplifies the gap, whose sign and magnitude vary with
+target support. Higher-order structural analysis (paper §6.4) shows
+that intra-cell diversity is Bernoulli-density-pinned on every
+metric measured (pair Hamming, triangle counts, sorted degree
+sequence, top Laplacian eigenvalues), while CFG translates the
+sampled population through structural state space at the regime
+boundary and at extrapolation; at the support-centre guidance is
+near-informationless. The earlier "bidirectional Pareto"
+interpretation does not survive density normalisation; what we
+observe is density movement plus population translation. See the
+paper §6 for the full panels and per-cell tables.
 
 ## Limitations
 

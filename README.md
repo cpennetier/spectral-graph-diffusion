@@ -10,18 +10,30 @@ guidance on the clean-graph spectral target.
 
 ## Headline results
 
-The release checkpoint generates `n = 30` graphs at prescribed λ₂
-with **100 % sample validity** across 55 measurement cells × {32, 64}
-samples (≈ 2 240 graphs; every output passes the verifier's symmetry,
-zero-diagonal, and binary checks). Empirical sweeps identify a
-**regime-flip critical value λ\*_c ≈ 9.5**: below it any positive
-guidance weight collapses output to disconnected near-empty graphs;
-on `[10, 14]` guidance helps; above 14 guidance over-amplifies
-toward `K_30`. The diversity–fidelity Pareto frontier is
-**bidirectional** — at the regime boundary λ\* = 10 the classical CFG
-trade-off holds (sweet-spot `w = 2`); at λ\* = 12 higher `w` improves
-both axes simultaneously; at λ\* = 16 every `w > 0` worsens both.
-Companion repository
+The release checkpoint generates `n = 30` graphs at prescribed λ₂.
+All sampled graphs satisfy the symmetry-and-no-self-loop constraints
+enforced architecturally by the sampling protocol; we make no
+model-learned validity claim.
+
+The model's response to classifier-free guidance is **regime-dependent**,
+separated by a regime-flip critical value **λ\*_c ≈ 9.5**: low
+targets collapse to disconnected near-empty graphs under any positive
+guidance weight, middle targets (λ\* ∈ [10, 14]) track, and high
+targets over-amplify toward the complete graph. A per-step
+diagnostic of the conditional-vs-unconditional edge-present
+log-probability gap (paper §6.2) explains the split: guidance
+amplifies the gap, whose sign and magnitude vary with target
+support.
+
+Higher-order structural analysis (paper §6.4) shows that
+pairwise-Hamming-based diversity under a CFG sweep is dominated
+by edge-density variation, not by structural diversity
+(`H / 2p(1−p) = 1.000 ± 0.003` across all 15 cells); intra-cell
+diversity is Bernoulli-density-pinned on every higher-order metric
+measured. What CFG does at the regime boundary and at extrapolation
+is *translate* the sampled population through structural state space;
+at the support-centre, guidance is near-informationless. Companion
+repository
 [`spectral-graph-patternboost`](https://github.com/cpennetier/spectral-graph-patternboost)
 solves the same target by local search; head-to-head comparison is
 future work.
