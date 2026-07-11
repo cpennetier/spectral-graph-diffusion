@@ -69,6 +69,9 @@ training-results/
 figures/*.svg
 figures/*.pdf
 figures/*.png
+# the README's inline preview of the target-tracking figure is committed;
+# its PDF remains the source of record
+!figures/phase4_target_tracking.png
 !figures/phase4_*.pdf
 
 # --- Phase 4 experiment artifacts: large, regenerable from the run.

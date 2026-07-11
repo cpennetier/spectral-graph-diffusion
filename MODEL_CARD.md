@@ -7,8 +7,7 @@ Model Reporting* (FAT* 2019, [arXiv:1810.03993](https://arxiv.org/abs/1810.03993
 
 - **Name.** `spectral-graph-diffusion-n30`
 - **Author.** Christophe Pennetier (cpennetier@gmail.com).
-- **Date.** Trained 2026-05-03; checkpoint released with the v1.0.0 tag
-  on 2026-05-09.
+- **Date.** Trained 2026-05-03 (the reported trained run).
 - **Type.** Conditional discrete-state denoising diffusion model
   (absorbing-MASK alphabet) for binary symmetric adjacency matrices on
   `n = 30` vertices.
@@ -32,7 +31,7 @@ Model Reporting* (FAT* 2019, [arXiv:1810.03993](https://arxiv.org/abs/1810.03993
   full hyperparameter table and the math.
 - **Compute.** Trained on a single Google Cloud `n1-standard-8` VM
   with one NVIDIA T4 (16 GB GPU) in zone `us-west3-b`. Best
-  checkpointed loss **0.3601 nats** at step 52 000 (the released
+  checkpointed loss **0.3601 nats** at step 52 000 (the reported trained
   checkpoint), against the corpus marginal-edge baseline of
   0.5669 nats — 36.5 % below baseline. Wall-clock to best
   checkpoint ≈ 7 h, total cost ≈ \$4.50.
@@ -64,11 +63,11 @@ Model Reporting* (FAT* 2019, [arXiv:1810.03993](https://arxiv.org/abs/1810.03993
 
 ## Performance
 
-The release checkpoint was evaluated on three sweeps comprising
-55 measurement cells × {32, 64} samples ≈ 2 240 generated graphs.
-All numbers below are reproducible by checking out tag v1.0.0 and
-running `make experiment-all` (≈ 10 h on Apple M2 Pro CPU) against
-the trained checkpoint.
+The reported trained checkpoint was evaluated on three sweeps
+comprising 55 measurement cells × {32, 64} samples ≈ 2 240 generated
+graphs. All numbers below are reproducible by running
+`make experiment-all` (≈ 10 h on Apple M2 Pro CPU) against a
+compatible locally trained checkpoint.
 
 | Property | Value |
 |---|---|
@@ -144,8 +143,8 @@ paper §6 for the full panels and per-cell tables.
 - **Determinism.** With `seed = 0`, the same corpus archive (byte-
   identical from `make data`), and the same training protocol, the
   loss curve to step 52 000 reproduces to the precision documented in
-  `docs/DESIGN.md` §Engineering discipline. Sampling against the
-  released checkpoint is byte-deterministic per `(checkpoint, seed,
+  `docs/DESIGN.md` §Engineering discipline. Sampling against a
+  given checkpoint is byte-deterministic per `(checkpoint, seed,
   internal_batch, T)`.
 - **Reproducing the paper.** `make verify` (≈ 3 min) gates the test
   surface; `make data` (≈ 2 min) regenerates the corpus;
@@ -153,11 +152,9 @@ paper §6 for the full panels and per-cell tables.
   `make experiment-all` (≈ 10 h on M2 CPU) re-runs the three Phase 4
   sweeps; `make figures-phase4` re-renders the four figures;
   `make paper-pdf` recompiles the paper.
-- **Checkpoint hosting.** A future release will host the trained
-  checkpoint at
-  `huggingface.co/cpennetier/spectral-graph-diffusion-n30`. Until
-  then, full GPU training (≈ 7 h, ≈ \$4.50 on a T4) reproduces the
-  release checkpoint from `--seed 0`; see the paper §5
+- **Checkpoint hosting.** No hosted checkpoint is published. Full
+  GPU training (≈ 7 h, ≈ \$4.50 on a T4) reproduces the reported
+  checkpoint from `--seed 0`; see the paper §5
   *Experimental setup* for the GCP runbook summary.
 
 ## Caveats and recommendations
