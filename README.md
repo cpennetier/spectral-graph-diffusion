@@ -180,7 +180,7 @@ CITATION.cff   software citation metadata
 
 - The model is trained and evaluated only at $n=30$.
 - The reported measurements come from one seed and one training run; cross-seed variance is not measured.
-- Conditional support is bounded by the training corpus. Only part of the six-family mixture spans the high-$\lambda_2$ range.
+- Conditional support is bounded by the training corpus. Only part of the six-family mixture spans the high end of the $\lambda_2$ range.
 - Positive guidance collapses low targets in the measured regime.
 - High targets become increasingly ER-like and then over-amplify toward $K_{30}$.
 - The denoiser does not receive spectral features of the noisy graph as input.
