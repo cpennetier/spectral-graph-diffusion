@@ -24,9 +24,9 @@ Can a discrete generative model produce graphs at a prescribed global spectral p
 
 The target is the Fiedler value
 
-\[
+$$
 \lambda_2(L_G),
-\]
+$$
 
 the second-smallest eigenvalue of the graph Laplacian. The denoiser proposes graphs. A native verifier computes the realized target exactly.
 
@@ -34,21 +34,21 @@ the second-smallest eigenvalue of the graph Laplacian. The denoiser proposes gra
 
 Classifier-free guidance does not act as a smooth scalar control knob.
 
-For the reported \(n=30\) run, its behavior separates into three empirical regimes around a critical value \(\lambda_c^\* \approx 9.5\):
+For the reported $n=30$ run, its behavior separates into three empirical regimes around a critical value $\lambda_c^* \approx 9.5$:
 
 | Target regime | Observed behavior under positive guidance |
 |---|---|
 | Low targets | Collapse toward disconnected, near-empty graphs |
-| Middle targets, approximately \(\lambda^\* \in [10,14]\) | Target tracking |
+| Middle targets, approximately $\lambda^* \in [10,14]$ | Target tracking |
 | High targets | Over-amplification toward dense and eventually complete graphs |
 
 A per-step diagnostic explains the split: guidance amplifies the conditional-versus-unconditional edge-present log-probability gap, but the sign and magnitude of that gap change with target support.
 
 The diversity result is equally important. Across the reported CFG sweep,
 
-\[
+$$
 \frac{H}{2p(1-p)} = 1.000 \pm 0.003,
-\]
+$$
 
 so pairwise Hamming distance is dominated by edge density. On every higher-order metric measured, intra-cell diversity remains pinned to the Bernoulli-density baseline. At the regime boundary and under extrapolation, guidance primarily **moves the sampled population through structural state space**; near the support center, it is close to informationless.
 
@@ -56,7 +56,7 @@ so pairwise Hamming distance is dominated by edge density. On every higher-order
 
 - Generated adjacency matrices are binary, symmetric, and zero-diagonal because the sampling protocol enforces those constraints architecturally.
 - This is **not** presented as model-learned validity.
-- The Rust verifier is the source of truth for every \(\lambda_2\) comparison.
+- The Rust verifier is the source of truth for every $\lambda_2$ comparison.
 - The reported results come from one graph size, one training seed, and one trained run.
 - No hosted checkpoint is assumed by this README. Commands that consume model artifacts require a locally trained checkpoint.
 
@@ -130,7 +130,7 @@ JAX / Flax discrete denoiser ─────► candidate graphs
 Its role is deliberately narrow:
 
 - validate the graph representation;
-- compute ground-truth \(\lambda_2\);
+- compute ground-truth $\lambda_2$;
 - serve batched verification to Python;
 - remain independent of the learned model.
 
@@ -146,14 +146,14 @@ Reported batched throughput is approximately 245K graphs/s.
 - memory-mapped loading;
 - corpus versioning and fingerprints.
 
-The reported corpus contains 100,000 graphs at \(n=30\), stratified over generator family and spectral buckets.
+The reported corpus contains 100,000 graphs at $n=30$, stratified over generator family and spectral buckets.
 
 ### 3. JAX / Flax denoiser
 
 `model/` contains an 8-layer, approximately 25M-parameter graph transformer with:
 
 - an absorbing-MASK discrete diffusion process;
-- \(T=500\) ancestral reverse steps;
+- $T=500$ ancestral reverse steps;
 - classifier-free guidance combined on per-edge logits;
 - FiLM conditioning on diffusion time, graph readout, and the spectral target;
 - a hard finiteness invariant during sampling.
@@ -178,11 +178,11 @@ CITATION.cff   software citation metadata
 
 ## Scope and limitations
 
-- The model is trained and evaluated only at \(n=30\).
+- The model is trained and evaluated only at $n=30$.
 - The reported measurements come from one seed and one training run; cross-seed variance is not measured.
-- Conditional support is bounded by the training corpus. Only part of the six-family mixture spans the high-\(\lambda_2\) range.
+- Conditional support is bounded by the training corpus. Only part of the six-family mixture spans the high-$\lambda_2$ range.
 - Positive guidance collapses low targets in the measured regime.
-- High targets become increasingly ER-like and then over-amplify toward \(K_{30}\).
+- High targets become increasingly ER-like and then over-amplify toward $K_{30}$.
 - The denoiser does not receive spectral features of the noisy graph as input.
 - The conditioning and aggregation design is not fully ablated.
 - The model is a research artifact for synthetic graphs, not a production graph-design system.
